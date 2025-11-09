@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Lenguaje y Literatura - Cantidad Variable</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #dc3545; /* Rojo para el tema de Lenguaje/Literatura */
+            margin-bottom: 15px;
+        }
+        /* Sección de configuración para el input */
+        .config-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #f9e9e9;
+        }
+        .config-section label {
+            font-weight: bold;
+            color: #333;
+            margin-right: 10px;
+        }
+        .config-section input[type="number"] {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+        .config-section button {
+            padding: 8px 15px;
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .config-section button:hover {
+            background-color: #e0a800;
+        }
+
+        /* Estilos de Preguntas */
+        .question-block {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #212529;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Estilos de Botones de Calificación y Envío */
+        .button-group {
+            margin-top: 20px;
+        }
+        .button-group button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        #calculateBtn {
+            background-color: #28a745;
+            color: white;
+        }
+        #calculateBtn:hover {
+            background-color: #218838;
+        }
+        #sendBtn {
+            background-color: #007bff;
+            color: white;
+            display: none;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos de Resultados */
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .correct-answer {
+            color: #155724;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Examen de Lenguaje y Literatura</h1>
+    <p style="text-align: center; font-weight: bold;">Banco total de preguntas: <span id="totalQuestionsAvailable" style="color: #dc3545;">100</span>.</p>
+    
+    <div class="config-section">
+        <label for="numQuestions">Número de preguntas a evaluar:</label>
+        <input type="number" id="numQuestions" value="20" min="1" max="100" style="width: 80px; text-align: center;">
+        <button type="button" onclick="generateQuiz()">Cargar Nuevo Examen</button>
+    </div>
+
+    <p style="text-align: center; font-weight: bold;">Preguntas cargadas: <span id="currentLoadedQuestions" style="color: #dc3545;">20</span>.</p>
+    
+    <form id="quizForm">
+        </form>
+    
+    <div class="button-group">
+        <button type="button" id="calculateBtn" onclick="calculateScore()">Calificar Examen</button>
+        <button type="button" id="sendBtn" onclick="sendResults()">Enviar Resultados a rjhimyaa@gmailcom</button>
+    </div>
+    
+    <div id="results" class="results"></div>
+</div>
+
+<script>
+    // Correo de destino
+    const DESTINATION_EMAIL = "rjhimyaa@gmailcom";
+
+    // ***************************************************************
+    // 1. BANCO DE 100 PREGUNTAS (Extraídas de LENGUAJE.pdf)
+    // ***************************************************************
+    const quizData = [
+        { id: 1, question: "¿Qué es una TERTULIA LITERARIA?", options: ["Es un dialogo en torno al contenido, los temas, características y sentidos de una obra literaria.", "Es un relato o narración breve de carácter ficticio o real, con un argumento fácil de entender.", "Es una narración literaria más o menos extensa, usualmente de carácter ficcional, en la que se cuenta una serie de eventos.", "Ninguno de los anteriores."], correctAnswer: "Es un dialogo en torno al contenido, los temas, características y sentidos de una obra literaria." },
+        { id: 2, question: "¿Qué es un COLOQUIO?", options: ["Es un dialogo en torno al contenido, los temas, características y sentidos de una obra literaria.", "Es una conversación entre un número limitado de personas sobre un tema determinado.", "Es un escrito en prosa, generalmente breve, que expone con hondura, madurez y sensibilidad, una interpretación personal sobre cualquier tema", "Todos los anteriores."], correctAnswer: "Es una conversación entre un número limitado de personas sobre un tema determinado." },
+        { id: 3, question: "¿Qué es una LUVIA DE IDEAS?", options: ["Es una técnica para la generación grupal de ideas en torno a un problema específico.", "Es una técnica individual para la generación de un ensayo.", "Es un escrito en prosa, generalmente breve, que expone con hondura, madurez y sensibilidad, una interpretación personal sobre cualquier tema", "Ninguno de los anteriores."], correctAnswer: "Es una técnica para la generación grupal de ideas en torno a un problema específico." },
+        { id: 4, question: "La Obra \"Sangre de Mestizos\" fue escrita por:", options: ["Antonio Diaz Villamil", "Edmundo Paz Soldan", "Augusto Céspedes", "Gaby Vallejo"], correctAnswer: "Augusto Céspedes" },
+        { id: 5, question: "La Obra \"los Deshabitados\" fue escrita por:", options: ["Marcelo Quiroga Santa Cruz", "Man Cesped", "Juan Pablo Piñeiro", "Adolfo Cárdenas"], correctAnswer: "Marcelo Quiroga Santa Cruz" },
+        { id: 6, question: "El autor de \"Creación de la Pedagogía Nacional\" es:", options: ["Franz Tamayo", "Antonio Diaz Villamil", "Carlos Medinacelli", "Fernando Diez de Medina"], correctAnswer: "Franz Tamayo" },
+        { id: 7, question: "Los pronombres que se unen al verbo se llaman:", options: ["Sujeto", "Enclíticos", "Predicado", "Ninguno de los anteriores."], correctAnswer: "Enclíticos" },
+        { id: 8, question: "El enclítico del enunciado \"se lo llevas\" es:", options: ["Llévatelo", "Llévaselo", "Llévate", "Ninguno de los anteriores"], correctAnswer: "Llévaselo" },
+        { id: 9, question: "La TAUTOLOGÍA es:", options: ["La repetición inútil de un mismo pensamiento", "Dos sinónimos", "Dos Antónimos", "Ninguno de los anteriores"], correctAnswer: "La repetición inútil de un mismo pensamiento" },
+        { id: 10, question: "La MONOGRAFIA es:", options: ["Un párrafo completo, lleno de valores semánticos", "Un texto académico caracterizado por su estructura lógica y crítica, su función es unificar información de diferentes fuentes sobre un mismo tema.", "Un enunciado completo de contenido literario.", "Ninguno de los anteriores."], correctAnswer: "Un texto académico caracterizado por su estructura lógica y crítica, su función es unificar información de diferentes fuentes sobre un mismo tema." },
+        { id: 11, question: "Es la disciplina que se encarga de los sonidos del habla:", options: ["Fonología", "Lenguaje oral", "Ortografía", "Fonética"], correctAnswer: "Fonética" },
+        { id: 12, question: "La disciplina que se encarga del estudio de los sonidos de la lengua se llama.", options: ["Fonética", "Ortografía", "Lenguaje oral", "Fonología"], correctAnswer: "Fonología" },
+        { id: 13, question: "Los órganos que intervienen en la producción del sonido articulado son:", options: ["respiración, fonación y articulación", "fonación, articulación", "respiración, fonación", "lengua y dientes"], correctAnswer: "respiración, fonación y articulación" },
+        { id: 14, question: "Por el modo de articulación, las vocales se clasifican en:", options: ["orales, nasales", "oclusivas, fricativas", "labiales vibrantes", "abiertas cerradas"], correctAnswer: "abiertas cerradas" },
+        { id: 15, question: "Es un relato breve, escrito en prosa, que narra el desarrollo de un acontecimiento que sorprende, fascina, extraña o conmueve al lector.", options: ["Novela", "Cuento", "Leyenda", "Ninguno de los anteriores"], correctAnswer: "Cuento" },
+        { id: 16, question: "Es una narración corta, muy fácil de reconocer, tiene la particularidad de que su historia busca transmitir una enseñanza mediante moralejas.", options: ["Cuento", "Leyenda", "Novela", "Fábula"], correctAnswer: "Fábula" },
+        { id: 17, question: "Es una narración extensa en prosa, en la cual se desarrolla una trama, generalmente abarca varios capítulos.", options: ["Novela", "Cuento", "Leyenda", "Fábula"], correctAnswer: "Novela" },
+        { id: 18, question: "Son relatos donde se narra sobre hechos sobrenaturales, naturales o una mezcla de ambos que se transmite de generación en generación.", options: ["Leyenda", "Fábula", "Cuento", "Novela"], correctAnswer: "Leyenda" },
+        { id: 19, question: "Es la descripción de la vida de una persona, en este texto se refleja su carácter, modo de ser, trayectoria, experiencia, entre otros.", options: ["Narrativa", "Encuesta", "Entrevista", "Biografía"], correctAnswer: "Biografía" },
+        { id: 20, question: "Es el conjunto de palabras ordenadas que expresan una idea o pensamiento completo y terminan con un punto que marca su independencia sintáctica.", options: ["Oración", "Sujeto", "Predicado", "Párrafo"], correctAnswer: "Oración" },
+        { id: 21, question: "Son partes VARIABLES de la oración gramatical:", options: ["Adverbio, preposición, conjunción e interjección", "Sustantivo, adjetivo, artículo, pronombre y verbo.", "Gerundio, verbo y adverbio.", "Ninguno de los anteriores"], correctAnswer: "Sustantivo, adjetivo, artículo, pronombre y verbo." },
+        { id: 22, question: "Es la que manifiesta un juicio de valor, ya sea verdadero o falso.", options: ["Oración enunciativa", "Oración interrogativa", "Oración exclamativa", "Ninguna de las anteriores"], correctAnswer: "Oración enunciativa" },
+        { id: 23, question: "La oración \"Ojalá de un buen examen\" es:", options: ["Exclamativa", "Interrogativa", "Desiderativa", "Ninguna de las anteriores"], correctAnswer: "Desiderativa" },
+        { id: 24, question: "El lenguaje oral:", options: ["Está conformado por sonidos fonéticamente articulados", "Está conformado por letras", "Está conformado por sinónimos", "Todos los anteriores"], correctAnswer: "Está conformado por sonidos fonéticamente articulados" },
+        { id: 25, question: "Es un mensaje que se pronuncia públicamente de manera oral o escrita con la intención de informar y/o convencer acerca de un pensamiento, sentimiento, deseo y otros.", options: ["El Debate", "La Tertulia", "El Discurso", "Todos los anteriores"], correctAnswer: "El Discurso" },
+        { id: 26, question: "Es la ciencia que estudia los significados de las palabras de una lengua y de los cambios de significado que estas experimentan.", options: ["La Semántica", "La Dialéctica", "La Pedagogía", "Ninguna de las Anteriores"], correctAnswer: "La Semántica" },
+        { id: 27, question: "Son los dos tipos de Semántica:", options: ["Diacrónica, sincrónica", "Diacrítica, apócrifa", "Diatécnica, sincrética.", "Ninguna de las anteriores"], correctAnswer: "Diacrónica, sincrónica" },
+        { id: 28, question: "Son palabras de escritura y pronunciación diferentes, pero de similar significado.", options: ["Antónimos", "Sinónimos", "Parónimos", "Homófonos"], correctAnswer: "Sinónimos" },
+        { id: 29, question: "Las palabras, enorme - gigante - grande son:", options: ["Sinónimos", "Antónimos", "Parónimos", "Homófonos"], correctAnswer: "Sinónimos" },
+        { id: 30, question: "Son palabras de significado contrario.", options: ["Sinónimos", "Antónimos", "Parónimos", "Homófonos"], correctAnswer: "Antónimos" },
+        { id: 31, question: "Son Palabras de igual escritura y pronunciación, pero de diferente significación.", options: ["Sinónimos", "Antónimos", "Parónimos", "Homónimos"], correctAnswer: "Homónimos" },
+        { id: 32, question: "Son Palabras de escritura y pronunciación parecida, pero de significado distinto.", options: ["Sinónimos", "Antónimos", "Parónimos", "Homónimos"], correctAnswer: "Parónimos" },
+        { id: 33, question: "La primera clasificación para los géneros literarios surgió en la Antigua Grecia, distinguiendo tres tipos:", options: ["Cuento, epopeya y novela", "Dramático, narrativo, lírico", "Oda, epopeya, canto", "Ninguna de las anteriores"], correctAnswer: "Dramático, narrativo, lírico" },
+        { id: 34, question: "Consiste en narraciones que cuentan una historia verídica o ficticia, en especial relacionada a acontecimientos heroicos de la antigüedad.", options: ["Género dramático", "Género narrativo", "Género lírico", "Ninguna de las anteriores"], correctAnswer: "Género narrativo" },
+        { id: 35, question: "Narración breve que cuenta el desarrollo y el final de un acontecimiento con la intervención de pocos personajes.", options: ["Género dramático", "Género narrativo", "Género lírico", "Ninguna de las anteriores"], correctAnswer: "Género narrativo" },
+        { id: 36, question: "Consiste en un diálogo entre personajes en un escenario y representaban una obra o cuento para entretener o conmover al público.", options: ["Género dramático", "Género narrativo", "Género lírico", "Ninguna de las anteriores"], correctAnswer: "Género dramático" },
+        { id: 37, question: "Es un subgénero narrativo:", options: ["El cuento", "La Oda", "El Teatro", "Todos los anteriores"], correctAnswer: "El cuento" },
+        { id: 38, question: "Es un subgénero lírico:", options: ["La novela", "El himno", "El cantar de gesta", "Todos los anteriores"], correctAnswer: "El himno" },
+        { id: 39, question: "Es un subgénero dramático:", options: ["La comedia", "El drama", "La tragedia", "Todos los anteriores"], correctAnswer: "Todos los anteriores" },
+        { id: 40, question: "Son temáticas graciosas que aludían a la época, a través de la ironía o la burla hacia uno de los personajes.", options: ["La comedia", "La sátira", "La narrativa", "El cuento burlesco"], correctAnswer: "La comedia" },
+        { id: 41, question: "Los elementos del proceso de comunicación son:", options: ["El emisor, receptor, mensaje, canal, código, el referente, el contexto", "El parlante, el traductor, el receptor", "El hablante, el escrito, el texto", "Ninguno de los anteriores"], correctAnswer: "El emisor, receptor, mensaje, canal, código, el referente, el contexto" },
+        { id: 42, question: "Es el que construye y transmite el mensaje.", options: ["El receptor", "El emisor", "El codificador", "Todos los anteriores"], correctAnswer: "El emisor" },
+        { id: 43, question: "Es el entorno lingüístico que acompaña a una palabra, expresión o enunciado:", options: ["El código", "El referente", "El contexto", "Ninguno de los anteriores"], correctAnswer: "El contexto" },
+        { id: 44, question: "Constituye un factor comunicativo estratégico que consiste en intensificar, subrayar y repetir la información contenida en el mensaje evitando la repetición de la misma palabra.", options: ["El ruido", "El contexto", "La redundancia", "La situación"], correctAnswer: "La redundancia" },
+        { id: 45, question: "Es un escrito sobre un tema único de manera expositiva, argumentativa, informativa y crítica donde se recoge la información de diferentes fuentes bibliográficas.", options: ["La tesina", "El ensayo", "La monografía", "La tesis"], correctAnswer: "La monografía" },
+        { id: 46, question: "Es la capacidad que tiene el ser humano para expresarse y comunicarse, a través de diversos sistemas de signos, orales, escritos o gestuales.", options: ["La lengua", "El lenguaje", "El habla", "Todos los anteriores"], correctAnswer: "El lenguaje" },
+        { id: 47, question: "Es el sistema de comunicación verbal de una determinada colectividad humana, compuesto por un conjunto de signos normalizados que conforman un sistema lingüístico, cuya finalidad es la comunicación.", options: ["La lengua", "La comunicación", "El texto escrito", "Todos los anteriores"], correctAnswer: "La lengua" },
+        { id: 48, question: "Es el uso particular de la lengua y está determinada por diferentes aspectos sociales, regionales, culturales, educativos e incluso físicos.", options: ["La lengua", "La comunicación", "El idioma", "El habla"], correctAnswer: "El habla" },
+        { id: 49, question: "Consiste en la variación de la lengua, asociada con una determinada zona geográfica.", options: ["Sociolectos", "Cronolectos", "Idiolectos", "Ninguna de las anteriores"], correctAnswer: "Ninguna de las anteriores" }, // La respuesta correcta es Dialectos/Geolectos, que no está en la lista.
+        { id: 50, question: "Son variaciones de la lengua que se determinan por aspectos socioculturales o de estrato social.", options: ["Sociolectos", "Muletillas", "Extranjerismos", "Ninguna de las anteriores"], correctAnswer: "Sociolectos" },
+        { id: 51, question: "Son las variantes lingüísticas que dependen de la edad del hablante, los adolescentes no utilizan los mismos términos que los adultos.", options: ["Cronolectos", "Idiolectos", "Sociolectos", "Ninguna de las anteriores"], correctAnswer: "Cronolectos" },
+        { id: 52, question: "Es aquel que utiliza el lenguaje literario, (un lenguaje que persigue un cierto fin estético para captar el interés del lector).", options: ["Texto literario", "Texto ordinario", "Texto enriquecido", "Todos los anteriores"], correctAnswer: "Texto literario" },
+        { id: 53, question: "A las tendencias de escritura que comparten rasgos de estilo, temas, estéticas e ideologías propios de determinados períodos de la historia se denominan:", options: ["Estilos Literarios", "Corrientes Literarias", "Géneros Literarios", "Temáticas Literarias"], correctAnswer: "Corrientes Literarias" },
+        { id: 54, question: "Se caracterizó por los relatos de héroes mitológicos y hazañas humanas, por el desarrollo los géneros como la poesía épica, la poesía lírica y el teatro (tragedia y comedia).", options: ["Medievalismo", "Clasicismo", "Renacentismo", "Barroquismo"], correctAnswer: "Clasicismo" },
+        { id: 55, question: "Las obras, La Ilíada, la Odisea de Homero, Edipo Rey de Sófocles, Las ranas de Aristófanes y La Eneida de Virgilio, corresponden a la siguiente corriente literaria:", options: ["Medievalismo", "Epopeyas épicas", "Clasicismo", "Odas"], correctAnswer: "Clasicismo" },
+        { id: 56, question: "Estuvo dominado por el pensamiento religioso, el ideal caballeresco, el honor y el amor cortés. Abraza una gran diversidad de expresiones y tendencias.", options: ["Medievalismo", "Clasicismo", "Siglo de Oro español", "Barroquismo"], correctAnswer: "Medievalismo" },
+        { id: 57, question: "Son ejemplos de Medievalismo:", options: ["El cantar del Mio Cid, Cantar de los Nibelungos, Cuentos de Canterbury", "La Odisea, la Iliada, la Enéida", "La Biblia", "Ninguno de los anteriores"], correctAnswer: "El cantar del Mio Cid, Cantar de los Nibelungos, Cuentos de Canterbury" },
+        { id: 58, question: "Dominó el humanismo antropocéntrico, fijó su atención en el ser humano, exaltó el libre albedrío y recuperó el estudio de los clásicos grecolatinos.", options: ["Medievalismo", "Clasicismo", "Siglo de Oro español", "Renacentismo"], correctAnswer: "Renacentismo" },
+        { id: 59, question: "La obra Romeo y Julieta de William Shakespeare, corresponde a la corriente literaria:", options: ["Renacentismo", "Clasicismo", "Siglo de Oro español", "Romanticismo"], correctAnswer: "Renacentismo" },
+        { id: 60, question: "La obra Don Quijote de la Mancha de Miguel de Cervantes, corresponde a la corriente literaria:", options: ["Renacentismo", "Clasicismo", "Medievalismo", "Ninguno de los anteriores"], correctAnswer: "Ninguno de los anteriores" },
+        { id: 61, question: "En esta corriente literaria, se desechó la mirada confinante del humanismo y dio paso a una perspectiva más desencantada de la vida.", options: ["Renacentismo", "Clasicismo", "Barroquismo", "Ninguno de los anteriores"], correctAnswer: "Barroquismo" },
+        { id: 62, question: "Esta corriente literaria, proponía el regreso a la razón y el rechazo de la emotividad y la falsedad. Predominaron los géneros críticos y narrativos y la elegancia del discurso. Centró su interés en el conflicto entre el deber y el honor con las pasiones.", options: ["Romanticismo", "Neoclasicismo", "Barroquismo", "Renacentismo"], correctAnswer: "Neoclasicismo" },
+        { id: 63, question: "Las obras Robinson Crusoe de Daniel Defoe y los viajes de Gulliver de Jonathan Swift, corresponden a la corriente literaria:", options: ["Romanticismo", "Neoclasicismo", "Barroquismo", "Aventura fantástica"], correctAnswer: "Neoclasicismo" },
+        { id: 64, question: "Incorporó asuntos y géneros populares, enalteció la subjetividad, liberó a la poesía de los cánones neoclásicos estímulo nuevos géneros narrativos como la novela gótica y la histórica.", options: ["Romanticismo", "Neoclasicismo", "Barroquismo", "Medievalismo"], correctAnswer: "Romanticismo" },
+        { id: 65, question: "La Obra, El conde de Montecristo de Alejandro Dumas corresponde a la corriente literaria:", options: ["Neoclasicismo", "Barroquismo", "Medievalismo", "Romanticismo"], correctAnswer: "Romanticismo" },
+        { id: 66, question: "La realidad social fue el centro de su interés, y pretendía representarla de manera objetiva y crítica.", options: ["Neoclasicismo", "Realismo", "Medievalismo", "Romanticismo"], correctAnswer: "Realismo" },
+        { id: 67, question: "La obra, Madame Bovary de Gustave Flaubert corresponde a la corriente literaria:", options: ["Neoclasicismo", "Medievalismo", "Romanticismo", "Realismo"], correctAnswer: "Realismo" },
+        { id: 68, question: "La vanguardia literaria que destaca el desdoblamiento del autor, quien se interpreta a sí mismo como si fuera un lector donde se sustituye lo sentimental con el humor y la alegría y cuyo máximo representante fue Guillaume Apollinaire, es:", options: ["Neoclasicismo", "Cubismo", "Romanticismo", "Futurismo"], correctAnswer: "Cubismo" },
+        { id: 69, question: "La vanguardia literaria que reconstruye la realidad relaciona la expresión literaria con artes plásticas y música, expresa la angustia del mundo y de la vida a través de novelas y dramas, es:", options: ["Neoclasicismo", "Cubismo", "Expresionismo", "Futurismo"], correctAnswer: "Expresionismo" },
+        { id: 70, question: "Expresa dinamismo, arremete contra valores tradicionales, resalta la afirmación de la individualidad a través del uso de las palabras en libertad. Corresponde a la vanguardia literaria:", options: ["Dadaísmo", "Cubismo", "Expresionismo", "Futurismo"], correctAnswer: "Futurismo" },
+        { id: 71, question: "Esta vanguardia literaria, se caracteriza por su mirada nihilista, la inmediatez como procedimiento y arbitrariedad.", options: ["Dadaísmo", "Cubismo", "Expresionismo", "Futurismo"], correctAnswer: "Dadaísmo" },
+        { id: 72, question: "Esta vanguardia literaria, pretende crear una nueva realidad a través de la palabra poética y la yuxtaposición de imágenes.", options: ["Dadaísmo", "Creacionismo", "Expresionismo", "Futurismo"], correctAnswer: "Creacionismo" },
+        { id: 73, question: "Esta vanguardia literaria, está influenciada por el creacionismo, propone dejar de lado la ornamentación y procurar nuevas formas sintácticas.", options: ["Dadaísmo", "Creacionismo", "Ultraísmo", "Futurismo"], correctAnswer: "Ultraísmo" },
+        { id: 74, question: "Tiene influencia de las teorías psicoanalisticas; por lo tanto se destaca por exaltar la idea de un proceso de creaciones que parte desde el inconsciente. Corresponde a la vanguardia literaria:", options: ["Futurismo", "Creacionismo", "Expresionismo", "Surrealismo"], correctAnswer: "Surrealismo" },
+        { id: 75, question: "Es la idea que se extrae de un documento de manera textual o parafraseada que sirve de fundamento al trabajo de investigación […] se coloca en el texto y es complementada con los elementos que identifican al documento del cual se extrajo”", options: ["Resumen", "Cita Bibliográfica", "Nota al pie", "Ninguna de las anteriores"], correctAnswer: "Cita Bibliográfica" },
+        { id: 76, question: "Es el acto de presentar las palabras, ideas o imágenes de otro como si fueran propias; niega a los autores o creadores de contenido el crédito que se les debe.", options: ["Plagio", "Parafraseo", "Nota al pie", "Ninguna de las anteriores"], correctAnswer: "Plagio" },
+        { id: 77, question: "Es la reinterpretación de un texto ajeno, expresada con palabras del nuevo autor. En este caso, el investigador lee las ideas de otro autor y luego las explica con sus propias palabras, sin dejar de atribuirle la autoría a quien corresponde.", options: ["Plagio", "Parafraseo", "Auto plagio", "Ninguna de las anteriores"], correctAnswer: "Parafraseo" },
+        { id: 78, question: "Es un texto académico de tipo expositivo – argumentativo, donde el autor investiga, reflexiona y analiza sobre un tema de su elección", options: ["Monografía", "Ensayo", "Resumen", "Biografía"], correctAnswer: "Ensayo" },
+        { id: 79, question: "Es riguroso, científico, dado en las universidades de pre grado y pos grado con temáticas prefijadas.", options: ["Ensayo académico", "Ensayo literario", "Ensayo documental", "Ninguno de los anteriores"], correctAnswer: "Ensayo académico" },
+        { id: 80, question: "Se caracterizan por la libertad con la que el autor puede ahondar en un tema. Su tono es subjetivo y el tema debe ser tratado con originalidad para captar la atención del lector y convocarlo a reflexionar y sobre el asunto planteado.", options: ["Ensayo académico", "Ensayo literario", "Ensayo documental", "Ensayo periodístico"], correctAnswer: "Ensayo literario" },
+        { id: 81, question: "Es un documento de carácter científico que se utiliza para obtener un grado en la universidad de pregrado o pos grado. Como resultado, su realización permite ampliar el conocimiento de un área aportando información nueva o realizando una revisión crítica de la literatura disponible.", options: ["Monografía", "Tesina", "Tesis", "Proyecto de grado"], correctAnswer: "Tesis" },
+        { id: 82, question: "Designan el nombre de las personas, lugares, cosas, animales, sentimientos, emociones, etcétera. Pueden ser concretas o abstractas. (Daniel, La Paz, pizarra, paloma, tristeza, susto).", options: ["Los sustantivos", "Los adjetivos", "Los verbos", "Ninguno de los anteriores"], correctAnswer: "Los sustantivos" },
+        { id: 83, question: "Sirven para calificar a un sustantivo.", options: ["Los sustantivos", "Los adjetivos", "El predicado", "Ninguno de los anteriores"], correctAnswer: "Los adjetivos" },
+        { id: 84, question: "Son palabras que sirven para dar sentido a las oraciones y se dividen en dos grupos: los determinantes y los indeterminados (un, una, unos, unas, el, la los, las).", options: ["Los sustantivos", "Los verbos", "Los artículos", "El Gerundio"], correctAnswer: "Los artículos" },
+        { id: 85, question: "Estas palabras expresan una acción en diferentes tiempos.", options: ["Los sustantivos", "Los verbos", "Los artículos", "Ninguno de los anteriores"], correctAnswer: "Los verbos" },
+        { id: 86, question: "Son palabras que sustituyen al sustantivo o grupo nominal y que desempeñan la misma función dentro de la oración.", options: ["Los sustantivos", "Los verbos", "Los artículos", "Los pronombres"], correctAnswer: "Los pronombres" },
+        { id: 87, question: "Se utilizan para enlazar una palabra con otra en la estructura de la oración.", options: ["Las preposiciones", "Las conjunciones", "Los artículos", "Los pronombres"], correctAnswer: "Las preposiciones" },
+        { id: 88, question: "Sirven para conectar otras palabras en la oración.", options: ["Las conjunciones", "Los artículos", "Los conectores", "Las preposiciones"], correctAnswer: "Las conjunciones" },
+        { id: 89, question: "Complementan al verbo y también al adjetivo; señalan tiempo, modo y lugar.", options: ["El sustantivo", "El predicado", "El adverbio", "Las preposiciones"], correctAnswer: "El adverbio" },
+        { id: 90, question: "Estas palabras se utilizan cuando realizamos expresiones exclamativas. Deben estar escritas entre signos de admiración.", options: ["El sustantivo", "Las interjecciones", "El adverbio", "Ninguna de las anteriores"], correctAnswer: "Las interjecciones" },
+        { id: 91, question: "Es la unión de dos vocales en una misma sílaba dentro de una palabra.", options: ["Interjecciones", "Complementos", "Diptongos", "Ninguna de las anteriores"], correctAnswer: "Diptongos" },
+        { id: 92, question: "Un diptongo creciente se obtiene cuando se unen:", options: ["Dos vocales cerradas", "Dos vocales abiertas", "Una vocal cerrada más una vocal abierta", "Ninguna de las anteriores"], correctAnswer: "Una vocal cerrada más una vocal abierta" },
+        { id: 93, question: "Las palabras hueso, rubio, acuario, corresponden a un diptongo:", options: ["Decreciente", "Abierto", "Cerrado", "Creciente"], correctAnswer: "Creciente" },
+        { id: 94, question: "Un diptongo decreciente se obtiene cuando se unen:", options: ["Dos vocales cerradas", "Dos vocales abiertas", "Una vocal abierta y una vocal cerrada", "Ninguna de las anteriores"], correctAnswer: "Una vocal abierta y una vocal cerrada" },
+        { id: 95, question: "Las palabras caimán, asteroides, aceituna, corresponden a un diptongo:", options: ["Decreciente", "Abierto", "Cerrado", "Creciente"], correctAnswer: "Decreciente" },
+        { id: 96, question: "Un diptongo homogéneo se obtiene cuando se unen:", options: ["Dos vocales cerradas", "Dos vocales abiertas", "Una vocal abierta y una vocal cerrada", "Ninguna de las anteriores"], correctAnswer: "Dos vocales cerradas" },
+        { id: 97, question: "Las palabras ciudad, triunfo, prejuicio corresponden a un diptongo:", options: ["Decreciente", "Abierto", "Homogéneo", "Creciente"], correctAnswer: "Homogéneo" },
+        { id: 98, question: "Es la suma de dos vocales abiertas que se leen en diferentes sílabas.", options: ["Triptongo", "Diptongo", "Hiato", "Ninguna de las anteriores"], correctAnswer: "Hiato" },
+        { id: 99, question: "Es el encuentro de dos vocales abiertas diferentes y que, al momento de separarlas en sílabas, corresponden a sílabas diferentes:", options: ["Diptongo cerrado", "Hiato de repetición", "Hiato simple", "Hiato acentual"], correctAnswer: "Hiato simple" },
+        { id: 100, question: "Las palabras caer, aéreo, caos, Paola, corresponden a:", options: ["Hiato cerrado", "Hiato simple", "Hiato de repetición", "Hiato acentual"], correctAnswer: "Hiato simple" },
+    ];
+
+
+    // ***************************************************************
+    // 2. LÓGICA DE SELECCIÓN, CÁLCULO Y ENVÍO (Mismo código que antes)
+    // ***************************************************************
+
+    let currentQuizQuestions = [];
+    let scoreData = { score: 0, total: 0, percentage: 0, results: [] };
+    const MAX_QUESTIONS = quizData.length;
+
+    document.getElementById('totalQuestionsAvailable').textContent = MAX_QUESTIONS;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function generateQuiz() {
+        const numInput = document.getElementById('numQuestions');
+        let numQuestions = parseInt(numInput.value);
+
+        // 1. Validación de la cantidad de preguntas
+        if (isNaN(numQuestions) || numQuestions < 1) {
+            numQuestions = 1;
+        } else if (numQuestions > MAX_QUESTIONS) {
+            numQuestions = MAX_QUESTIONS;
+        }
+        numInput.value = numQuestions; // Actualizar el input con el valor validado
+
+        // 2. Actualizar el display de preguntas cargadas
+        document.getElementById('currentLoadedQuestions').textContent = numQuestions;
+
+        // 3. Mezclar y seleccionar las preguntas
+        shuffleArray(quizData);
+        currentQuizQuestions = quizData.slice(0, numQuestions);
+        
+        const quizForm = document.getElementById('quizForm');
+        quizForm.innerHTML = ''; // Limpiar el formulario anterior
+        document.getElementById('results').style.display = 'none'; // Ocultar resultados
+        document.getElementById('sendBtn').style.display = 'none'; // Ocultar botón de envío
+
+        // 4. Renderizar las preguntas
+        currentQuizQuestions.forEach((q, index) => {
+            const questionNumber = index + 1;
+            const questionBlock = document.createElement('div');
+            questionBlock.classList.add('question-block');
+            
+            let html = `<div class="question-text">${questionNumber}.- ${q.question}</div><div class="options">`;
+            
+            // Mezclamos las opciones
+            let shuffledOptions = [...q.options];
+            shuffleArray(shuffledOptions);
+
+            shuffledOptions.forEach((option, optionIndex) => {
+                const radioName = `q${q.id}`;
+                const optionId = `q${q.id}opt${optionIndex}`;
+
+                html += `
+                    <label for="${optionId}">
+                        <input type="radio" id="${optionId}" name="${radioName}" value="${option}">
+                        ${option}
+                    </label>
+                `;
+            });
+
+            html += `</div>`;
+            questionBlock.innerHTML = html;
+            quizForm.appendChild(questionBlock);
+        });
+
+        // Asegurar que el scroll esté arriba para el nuevo examen
+        window.scrollTo(0, 0);
+    }
+
+    function calculateScore() {
+        if (currentQuizQuestions.length === 0) {
+            alert("Por favor, cargue el examen primero.");
+            return;
+        }
+
+        const quizForm = document.getElementById('quizForm');
+        const resultsDiv = document.getElementById('results');
+        const totalQuestions = currentQuizQuestions.length;
+        let score = 0;
+        let detailedResults = [];
+        
+        currentQuizQuestions.forEach((q, index) => {
+            const radioName = `q${q.id}`;
+            const selectedOption = quizForm.elements[radioName];
+            const questionBlock = quizForm.children[index];
+            const questionNumber = index + 1;
+            
+            // 1. Limpiar estilos y feedback anteriores
+            questionBlock.classList.remove('correct', 'incorrect');
+            const feedbackElement = questionBlock.querySelector('.correct-answer');
+            if (feedbackElement) { feedbackElement.remove(); }
+            Array.from(questionBlock.querySelectorAll('label')).forEach(label => {
+                label.style.fontWeight = 'normal';
+                label.style.backgroundColor = 'transparent';
+            });
+
+            let userAnswer = 'No Respondida';
+            let isCorrect = false;
+
+            if (selectedOption && selectedOption.value) {
+                userAnswer = selectedOption.value;
+                const correctAnswer = q.correctAnswer;
+                
+                if (userAnswer === correctAnswer) {
+                    score++;
+                    isCorrect = true;
+                }
+            }
+
+            // 2. Aplicar estilos y mostrar respuesta correcta
+            if (isCorrect) {
+                questionBlock.classList.add('correct');
+            } else {
+                questionBlock.classList.add('incorrect');
+                
+                const answerFeedback = document.createElement('div');
+                answerFeedback.classList.add('correct-answer');
+                answerFeedback.innerHTML = `Respuesta Correcta: ${q.correctAnswer}`;
+                questionBlock.appendChild(answerFeedback);
+
+                Array.from(questionBlock.querySelectorAll(`input[name="${radioName}"]`)).forEach(input => {
+                    const label = input.parentElement;
+                    if (input.checked) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#f0c0c0';
+                    }
+                    if (input.value === q.correctAnswer) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#c3e6cb';
+                    }
+                });
+            }
+
+            // 3. Almacenar resultados detallados
+            detailedResults.push({
+                number: questionNumber,
+                question: q.question,
+                userAnswer: userAnswer,
+                correctAnswer: q.correctAnswer,
+                isCorrect: isCorrect
+            });
+        });
+
+        // 4. Actualizar la variable de resultados globales
+        const percentage = (score / totalQuestions) * 100;
+        scoreData = { score: score, total: totalQuestions, percentage: percentage, results: detailedResults };
+
+        // 5. Mostrar resultados en pantalla
+        resultsDiv.innerHTML = `Puntuación Final: ${score} / ${totalQuestions} preguntas (${percentage.toFixed(2)}%)`;
+        resultsDiv.style.display = 'block';
+        resultsDiv.classList.remove('incorrect', 'correct');
+        // Usar un criterio de aprobación simple (ej. 70%)
+        resultsDiv.classList.add(score >= (totalQuestions * 0.70) ? 'correct' : 'incorrect'); 
+        
+        // 6. Mostrar botón de envío y desplazar
+        document.getElementById('sendBtn').style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function sendResults() {
+        if (!scoreData || scoreData.results.length === 0 || scoreData.total === 0) {
+            alert("Primero debe calificar el examen.");
+            return;
+        }
+
+        let bodyContent = `Resultados del Examen de Lenguaje y Literatura (Total: ${scoreData.total} preguntas):\n\n`;
+        bodyContent += `Puntuación: ${scoreData.score} de ${scoreData.total} (${scoreData.percentage.toFixed(2)}%)\n`;
+        bodyContent += `---------------------------------------------------\n\n`;
+
+        scoreData.results.forEach(res => {
+            const status = res.isCorrect ? "CORRECTA" : "INCORRECTA";
+            // Escapar saltos de línea y el caracter '&' para el cuerpo del mailto
+            const questionText = res.question.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const userAnswerText = res.userAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const correctAnswerText = res.correctAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+
+            bodyContent += `Pregunta ${res.number}: ${questionText}\n`;
+            bodyContent += `Respuesta del Usuario: ${userAnswerText}\n`;
+            bodyContent += `Respuesta Correcta: ${correctAnswerText}\n`;
+            bodyContent += `Estado: ${status}\n\n`;
+        });
+
+        const subject = encodeURIComponent(`Resultados Examen de Lenguaje: ${scoreData.score}/${scoreData.total}`);
+        const body = encodeURIComponent(bodyContent);
+        
+        // Construir el enlace mailto
+        const mailtoLink = `mailto:${DESTINATION_EMAIL}?subject=${subject}&body=${body}`;
+
+        // Abrir el cliente de correo
+        window.location.href = mailtoLink;
+
+        alert(`Se abrirá su aplicación de correo con los resultados listos para enviar a ${DESTINATION_EMAIL}. Por favor, complete el envío manualmente.`);
+    }
+
+    // Inicializar el examen al cargar la página (carga 20 por defecto)
+    window.onload = generateQuiz;
+</script>
+
+</body>
+</html>
